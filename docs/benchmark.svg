@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="920" height="560" viewBox="0 0 920 560" role="img" aria-label="DiscordLite measured RAM before and after">
+<style>
+ .title{font:700 28px -apple-system,Segoe UI,Helvetica,Arial,sans-serif;fill:#e6edf3}
+ .sub{font:15px -apple-system,Segoe UI,Helvetica,Arial,sans-serif;fill:#8b949e}
+ .label{font:16px -apple-system,Segoe UI,Helvetica,Arial,sans-serif;fill:#e6edf3}
+ .value{font:600 15px -apple-system,Segoe UI,Helvetica,Arial,sans-serif;fill:#e6edf3}
+ .axis{font:13px -apple-system,Segoe UI,Helvetica,Arial,sans-serif;fill:#8b949e}
+ .grid{stroke:#30363d;stroke-width:1}
+</style>
+<rect width="100%" height="100%" rx="12" fill="#0d1117"/>
+<text x="40" y="45" class="title">DiscordLite — measured working set</text>
+<text x="40" y="70" class="sub">Windows 11 (KernelOS), 23 December 2026 · lower is better</text>
+<rect x="665" y="28" width="16" height="16" rx="3" fill="#8b949e"/><text x="688" y="42" class="label">Before</text>
+<rect x="770" y="28" width="16" height="16" rx="3" fill="#2f81f7"/><text x="793" y="42" class="label">After</text>
+<line x1="300.0" y1="82" x2="300.0" y2="505" class="grid"/><text x="300.0" y="530" text-anchor="middle" class="axis">0</text><line x1="430.0" y1="82" x2="430.0" y2="505" class="grid"/><text x="430.0" y="530" text-anchor="middle" class="axis">300</text><line x1="560.0" y1="82" x2="560.0" y2="505" class="grid"/><text x="560.0" y="530" text-anchor="middle" class="axis">600</text><line x1="690.0" y1="82" x2="690.0" y2="505" class="grid"/><text x="690.0" y="530" text-anchor="middle" class="axis">900</text><line x1="820.0" y1="82" x2="820.0" y2="505" class="grid"/><text x="820.0" y="530" text-anchor="middle" class="axis">1,200</text>
+<text x="285" y="123" text-anchor="end" class="label"><tspan x="285" dy="0">Idle, hidden to tray</tspan><tspan x="285" dy="18">(total, 6 processes)</tspan></text><rect x="300" y="105" width="486.2" height="24" rx="4" fill="#8b949e"/><text x="796.2" y="122" class="value">1,122 MB</text><rect x="300" y="139" width="159.9" height="24" rx="4" fill="#2f81f7"/><text x="469.9" y="156" class="value">369 MB</text><text x="285" y="228" text-anchor="end" class="label"><tspan x="285" dy="0">Idle, hidden to tray</tspan><tspan x="285" dy="18">(Task Manager group)</tspan></text><rect x="300" y="210" width="261.3" height="24" rx="4" fill="#8b949e"/><text x="571.3" y="227" class="value">603 MB</text><rect x="300" y="244" width="44.6" height="24" rx="4" fill="#2f81f7"/><text x="354.6" y="261" class="value">103 MB</text><text x="285" y="333" text-anchor="end" class="label"><tspan x="285" dy="0">Voice trim #1</tspan><tspan x="285" dy="18">(no suspend)</tspan></text><rect x="300" y="315" width="369.6" height="24" rx="4" fill="#8b949e"/><text x="679.6" y="332" class="value">853 MB</text><rect x="300" y="349" width="17.3" height="24" rx="4" fill="#2f81f7"/><text x="327.3" y="366" class="value">40 MB</text><text x="285" y="438" text-anchor="end" class="label"><tspan x="285" dy="0">Voice trim #2, ~1 min later</tspan><tspan x="285" dy="18">(no suspend)</tspan></text><rect x="300" y="420" width="193.3" height="24" rx="4" fill="#8b949e"/><text x="503.3" y="437" class="value">446 MB</text><rect x="300" y="454" width="19.1" height="24" rx="4" fill="#2f81f7"/><text x="329.1" y="471" class="value">44 MB</text>
+<text x="560" y="552" text-anchor="middle" class="axis">Working set (MB)</text>
+</svg>
