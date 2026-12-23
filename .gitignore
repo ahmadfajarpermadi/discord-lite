@@ -1,0 +1,10 @@
+# Runtime files produced by the watcher
+discordlite.log
+discordlite.lock
+*.log
+
+# Windows / editor noise
+Thumbs.db
+Desktop.ini
+.vscode/
+.idea/
