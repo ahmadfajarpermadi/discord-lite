@@ -31,9 +31,9 @@ not estimated:
 
 </div>
 
-## Native Rust build (v2.0.0, live-tested)
+## Native Rust build (v2.0.1, live-tested)
 
-Version 2.0.0 rewrites the watcher in Rust: a single `DiscordLite.exe`
+Version 2.0 rewrites the watcher in Rust: a single `DiscordLite.exe`
 (341,504 bytes, logo icon embedded, static CRT, only Windows system DLLs),
 no PowerShell process. It ports the PowerShell logic 1:1 — same freeze
 conditions, 30-second dwell, conservative voice detection, trim intervals —
@@ -122,42 +122,36 @@ During voice, working sets are trimmed periodically without suspending
 ## Requirements
 
 - Windows 10/11 with the official Discord app installed.
-- PowerShell 5.1 (built into Windows) for the installer/fallback watcher.
-  No Administrator rights needed. The Rust watcher itself needs no runtime.
+- No Administrator rights needed. The Rust watcher needs no runtime;
+  PowerShell 5.1 (built into Windows) is only used by the installer to
+  register the autostart task and by the fallback watcher.
 
 ## Install
 
-Easiest: download `DiscordLite-v2.0.0-windows-x64.zip` from the
-[Releases](../../releases) page, extract it, then run the installer from the
-extracted folder:
+Download **`DiscordLite-Setup-v2.0.1.exe`** from the
+[Releases](../../releases) page and double-click it. That's it — no
+Administrator rights, no PowerShell commands. The installer puts the
+watcher in `%USERPROFILE%\DiscordLite\`, registers a `DiscordLite`
+Scheduled Task that runs hidden at every logon (15 s delay, single
+instance, restart on failure), adds Start Menu shortcuts
+(Start/Stop/Uninstall DiscordLite), and registers a normal uninstall
+entry in Windows Settings > Apps. Installing over an older version is
+safe: the old watcher is stopped first (Discord is woken, never left
+frozen), files are replaced, and the task is re-registered, never
+duplicated.
 
-```powershell
-powershell -NoProfile -ExecutionPolicy Bypass -File .\install.ps1
-```
-
-The same command works from a cloned repository.
-
-The install script copies files to `%USERPROFILE%\DiscordLite\` and
-registers a `DiscordLite` Scheduled Task that runs at every logon (15 s
-delay, hidden window, single instance). Safe to re-run: files are
-overwritten and the task re-registered, never duplicated.
-Use `-WhatIf` to preview without changing anything.
-
-Or run manually without installing:
-
-```powershell
-powershell -NoProfile -ExecutionPolicy Bypass -File .\src\DiscordLite.ps1
-```
+Prefer portable? `DiscordLite-v2.0.1-windows-x64.zip` on the same
+Releases page contains the same files; extract it and run
+`install.ps1`, or just run `src\DiscordLite.exe` directly without
+installing. The PowerShell watcher (`src\DiscordLite.ps1`) stays as
+fallback/legacy.
 
 ## Stop & uninstall
 
-```powershell
-# Stop this session only (autostart stays enabled)
-powershell -NoProfile -ExecutionPolicy Bypass -File "$env:USERPROFILE\DiscordLite\Stop-DiscordLite.ps1"
-
-# Full uninstall: wake Discord, remove task + files
-powershell -NoProfile -ExecutionPolicy Bypass -File .\uninstall.ps1
-```
+- **Stop for this session:** Start Menu > DiscordLite > Stop DiscordLite
+  (autostart stays enabled for the next logon).
+- **Uninstall:** Windows Settings > Apps > DiscordLite > Uninstall.
+  Discord is woken first, then the task, shortcuts, and files are removed.
 
 Stopping always wakes every Discord process first, so Discord returns to
 normal. To disable autostart only:
