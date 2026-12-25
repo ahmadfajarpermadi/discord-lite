@@ -1,5 +1,7 @@
 <div align="center">
 
+<img src="assets/logo.png" alt="DiscordLite logo" width="160">
+
 # DiscordLite
 
 **A FreezeWhilePlaying resource saver for the official Discord app on Windows.**
@@ -10,7 +12,7 @@ is opened again. Inspired by KernelOS's SteamLite.
 
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
 [![Platform: Windows](https://img.shields.io/badge/Platform-Windows%2010%2F11-0078D6.svg)](#requirements)
-[![PowerShell 5.1](https://img.shields.io/badge/PowerShell-5.1-5391FE.svg)](#requirements)
+[![Rust](https://img.shields.io/badge/Rust-native-orange.svg)](rust/)
 [![No admin required](https://img.shields.io/badge/Admin-Not%20required-brightgreen.svg)](#install)
 
 </div>
@@ -29,9 +31,43 @@ not estimated:
 
 </div>
 
+## Native Rust build (v2.0.0, live-tested)
+
+Version 2.0.0 rewrites the watcher in Rust: a single `DiscordLite.exe`
+(341,504 bytes, logo icon embedded, static CRT, only Windows system DLLs),
+no PowerShell process. It ports the PowerShell logic 1:1 — same freeze
+conditions, 30-second dwell, conservative voice detection, trim intervals —
+and the decision state machine is unit-tested (8/8). Source lives in
+[`rust/`](rust/).
+
+It was live-tested on a real Windows 11 (KernelOS) PC on 25 December 2026:
+
+| Check | Result |
+| --- | --- |
+| Watcher memory | 3.7–6.1 MB working set (PowerShell watcher: tens of MB) |
+| Single instance | second launch exits by itself; stop path clean; autostart via logon Scheduled Task in the interactive session |
+| Discord window visible | never frozen |
+| Voice active | never frozen; periodic trim cut total Discord working set e.g. 800 MB → 71 MB and 484 MB → 50 MB, growing back between trims |
+| Hidden to tray, no voice | voice ended 11:10:34, renderer+GPU frozen 11:11:05 (31 s later), woke on reopen 11:11:13, all Discord processes responding |
+| Voice + game (e.g. FiveM) | **not yet tested** |
+
+The PowerShell watcher remains installed as fallback/legacy:
+`install.ps1` registers the native exe for autostart when
+`src\DiscordLite.exe` is present, and `Stop-DiscordLite.ps1` wakes Discord
+via whichever is present.
+
+Build it yourself (Windows target, static CRT):
+
+```powershell
+cd rust
+cargo build --release --target x86_64-pc-windows-gnu
+# -> target\x86_64-pc-windows-gnu\release\DiscordLite.exe, copy to ..\src\
+```
+
 ## Measured results
 
-Tested on a Windows 11 (KernelOS) PC on 23 December 2026.
+Tested on a Windows 11 (KernelOS) PC on 23 December 2026, with the
+PowerShell version (the Rust results are in the table above).
 
 | Scenario | Before | After | Notes |
 | --- | ---: | ---: | --- |
@@ -47,8 +83,9 @@ Tested on a Windows 11 (KernelOS) PC on 23 December 2026.
   seconds, the renderer climbed back from 0 MB, and all 6 Discord processes
   were responding.
 - Voice + game (e.g. voice chat while playing FiveM) has **not** been tested
-  yet. The watcher is designed to never freeze while voice is detected, but
-  that condition still needs proof in real use before it can be claimed.
+  yet in either version. The watcher is designed to never freeze while voice
+  is detected, but that condition still needs proof in real use before it
+  can be claimed.
 
 ## Features
 
@@ -68,7 +105,8 @@ Tested on a Windows 11 (KernelOS) PC on 23 December 2026.
 
 ## How it works
 
-The watcher (`src/DiscordLite.ps1`) polls every 2 seconds and freezes only
+The watcher (`src/DiscordLite.ps1`, or the native `DiscordLite.exe` from
+`rust/`) polls every 2 seconds and freezes only
 the `renderer` + `gpu-process` processes when **all** conditions hold:
 
 1. No active voice — detected conservatively as described above.
@@ -84,13 +122,20 @@ During voice, working sets are trimmed periodically without suspending
 ## Requirements
 
 - Windows 10/11 with the official Discord app installed.
-- PowerShell 5.1 (built into Windows). No Administrator rights needed.
+- PowerShell 5.1 (built into Windows) for the installer/fallback watcher.
+  No Administrator rights needed. The Rust watcher itself needs no runtime.
 
 ## Install
+
+Easiest: download `DiscordLite-v2.0.0-windows-x64.zip` from the
+[Releases](../../releases) page, extract it, then run the installer from the
+extracted folder:
 
 ```powershell
 powershell -NoProfile -ExecutionPolicy Bypass -File .\install.ps1
 ```
+
+The same command works from a cloned repository.
 
 The install script copies files to `%USERPROFILE%\DiscordLite\` and
 registers a `DiscordLite` Scheduled Task that runs at every logon (15 s

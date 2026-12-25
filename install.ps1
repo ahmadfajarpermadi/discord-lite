@@ -1,6 +1,8 @@
 # DiscordLite installer — idempotent, safe to re-run.
 # Copies the watcher to %USERPROFILE%\DiscordLite and registers a logon
 # Scheduled Task (hidden, single instance). Use -WhatIf to preview.
+# Prefers the native Rust build (src\DiscordLite.exe) when present; the
+# PowerShell watcher stays installed as fallback either way.
 [CmdletBinding(SupportsShouldProcess)]
 param(
   [string]$InstallDir = (Join-Path $env:USERPROFILE 'DiscordLite'),
@@ -11,6 +13,8 @@ param(
 $ErrorActionPreference = 'Stop'
 $srcDir = Join-Path $PSScriptRoot 'src'
 $files = @('DiscordLite.ps1', 'Stop-DiscordLite.ps1', 'Start-DiscordLite.bat', 'Stop-DiscordLite.bat')
+$useExe = Test-Path (Join-Path $srcDir 'DiscordLite.exe')
+if ($useExe) { $files += 'DiscordLite.exe' }
 
 foreach ($f in $files) {
   if (-not (Test-Path (Join-Path $srcDir $f))) { throw "Missing source file: src\$f" }
@@ -28,8 +32,12 @@ foreach ($f in $files) {
 if (-not $NoAutostart) {
   $script = Join-Path $InstallDir 'DiscordLite.ps1'
   if ($PSCmdlet.ShouldProcess("Scheduled Task 'DiscordLite'", 'Register logon autostart (replaces existing)')) {
-    $action = New-ScheduledTaskAction -Execute 'powershell.exe' `
-      -Argument "-NoProfile -ExecutionPolicy Bypass -WindowStyle Hidden -File `"$script`""
+    if ($useExe) {
+      $action = New-ScheduledTaskAction -Execute (Join-Path $InstallDir 'DiscordLite.exe')
+    } else {
+      $action = New-ScheduledTaskAction -Execute 'powershell.exe' `
+        -Argument "-NoProfile -ExecutionPolicy Bypass -WindowStyle Hidden -File `"$script`""
+    }
     $trigger = New-ScheduledTaskTrigger -AtLogOn -User $env:USERNAME
     $trigger.Delay = 'PT15S'
     $principal = New-ScheduledTaskPrincipal -UserId $env:USERNAME -LogonType Interactive -RunLevel Limited
@@ -46,6 +54,8 @@ if (-not $NoAutostart) {
 if ($StartNow -and $PSCmdlet.ShouldProcess('DiscordLite watcher', 'Start now')) {
   if (-not $NoAutostart) {
     Start-ScheduledTask -TaskName 'DiscordLite'
+  } elseif ($useExe) {
+    Start-Process (Join-Path $InstallDir 'DiscordLite.exe') -WindowStyle Hidden
   } else {
     Start-Process powershell.exe -WindowStyle Hidden -ArgumentList `
       '-NoProfile', '-ExecutionPolicy', 'Bypass', '-File', (Join-Path $InstallDir 'DiscordLite.ps1')

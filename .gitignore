@@ -8,3 +8,6 @@ Thumbs.db
 Desktop.ini
 .vscode/
 .idea/
+
+# Rust build output
+rust/target/
